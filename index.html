@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝洋商学院产品手册</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (SIGNAL THEME)
+           Change these variables to adjust the deck.
+           =========================================== */
+        :root {
+            --stage-bg: #111827;
+            --slide-bg: #1C2644;
+            --navy: #1C2644;
+            --navy-alt: #232F55;
+            --cream: #F0ECE3;
+            --cream-alt: #E6E0D4;
+            --text-warm: #E2DCD0;
+            --text-muted-dark: #8A96A8;
+            --text-hint-dark: #4E5A6E;
+            --ink: #1A2030;
+            --text-muted-light: #5A6270;
+            --text-hint-light: #8B9099;
+            --gold: #C8A870;
+            --border-dark: #2E3D5C;
+            --border-light: #CAC4B4;
+            --font-display: "Source Serif 4", "Noto Sans SC", serif;
+            --font-body: "DM Sans", "Noto Sans SC", sans-serif;
+            --font-mono: "IBM Plex Mono", "Noto Sans SC", monospace;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.62s;
+        }
+
+        /* ===========================================
+           RESET
+           =========================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           Slides are authored at 1920×1080 and scaled as a whole.
+           =========================================== */
+
+        /* 1. Lock the browser viewport */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 2. Full-window deck viewport */
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 3. Fixed 16:9 design canvas.
+           JavaScript sets transform: translate(...) scale(...). */
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        /* 4. Slides stack inside the fixed stage.
+           Content must be laid out at 1920×1080, not reflowed per device. */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        /* 5. Keep media inside authored slide bounds */
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* 6. Presentation chrome stays outside the slide design system */
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        /* 7. Print one fixed-size slide per page */
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls {
+                display: none !important;
+            }
+        }
+
+        /* 8. Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           SLIDE SURFACES AND GRID TEXTURE
+           =========================================== */
+        .slide {
+            font-family: var(--font-body);
+            padding: 86px 132px 78px;
+            color: var(--text-warm);
+            background: var(--navy);
+        }
+
+        .slide.dark::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.032) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.032) 1px, transparent 1px);
+            background-size: 80px 80px;
+        }
+
+        .slide.light {
+            color: var(--ink);
+            background: var(--cream);
+        }
+
+        .slide > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        h1, h2, h3, .serif {
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        h1 {
+            font-size: 150px;
+            line-height: 1.04;
+        }
+
+        h2 {
+            font-size: 70px;
+            line-height: 1.15;
+        }
+
+        h3 {
+            font-size: 38px;
+            line-height: 1.28;
+        }
+
+        em {
+            color: var(--gold);
+            font-style: normal;
+        }
+
+        .kicker,
+        .mono,
+        .slide-number,
+        .chip,
+        .stat-note {
+            font-family: var(--font-mono);
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+        }
+
+        .kicker {
+            color: var(--gold);
+        }
+
+        .lead {
+            max-width: 1180px;
+            color: var(--text-muted-dark);
+            font-size: 31px;
+            line-height: 1.72;
+        }
+
+        .light .lead {
+            color: var(--text-muted-light);
+        }
+
+        .body-text {
+            color: var(--text-muted-dark);
+            font-size: 25px;
+            line-height: 1.75;
+        }
+
+        .light .body-text {
+            color: var(--text-muted-light);
+        }
+
+        .small {
+            font-size: 21px;
+            line-height: 1.65;
+        }
+
+        .gold-rule {
+            width: 48px;
+            height: 2px;
+            margin: 26px 0 34px;
+            background: var(--gold);
+        }
+
+        /* ===========================================
+           STANDARD CHROME
+           =========================================== */
+        .chrome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 38px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-dark);
+            color: var(--text-muted-dark);
+        }
+
+        .light .chrome {
+            border-bottom-color: var(--border-light);
+            color: var(--text-hint-light);
+        }
+
+        .slide-body {
+            height: 805px;
+            padding-top: 46px;
+        }
+
+        .foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 42px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-dark);
+            color: var(--text-hint-dark);
+        }
+
+        .light .foot {
+            border-top-color: var(--border-light);
+            color: var(--text-hint-light);
+        }
+
+        /* ===========================================
+           COVER AND CHAPTER LAYOUTS
+           =========================================== */
+        .cover {
+            display: grid;
+            grid-template-columns: 1fr 480px;
+            gap: 82px;
+            padding: 112px 132px 88px;
+        }
+
+        .cover-title {
+            align-self: end;
+            padding-bottom: 96px;
+        }
+
+        .cover-title h1 {
+            font-size: 174px;
+        }
+
+        .cover-aside {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-left: 42px;
+            border-left: 1px solid var(--border-dark);
+        }
+
+        .cover-aside .year {
+            color: var(--gold);
+            font-family: var(--font-display);
+            font-size: 92px;
+            line-height: 1;
+        }
+
+        .chapter {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 88px;
+            align-items: center;
+        }
+
+        .chapter-number {
+            color: var(--gold);
+            font-family: var(--font-display);
+            font-size: 150px;
+            line-height: 0.9;
+        }
+
+        /* ===========================================
+           GRID AND CONTENT COMPONENTS
+           =========================================== */
+        .split {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 70px;
+            height: 100%;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 58px;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 36px;
+        }
+
+        .four-col {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 28px;
+        }
+
+        .panel {
+            padding: 28px 0 0;
+            border-top: 1px solid var(--border-dark);
+        }
+
+        .light .panel {
+            border-top-color: var(--border-light);
+        }
+
+        .panel h3 {
+            margin-bottom: 18px;
+        }
+
+        .panel p {
+            color: var(--text-muted-dark);
+            font-size: 23px;
+            line-height: 1.7;
+        }
+
+        .light .panel p {
+            color: var(--text-muted-light);
+        }
+
+        .stat-card {
+            padding-top: 24px;
+            border-top: 1px solid var(--border-dark);
+        }
+
+        .light .stat-card {
+            border-top-color: var(--border-light);
+        }
+
+        .stat-value {
+            color: var(--gold);
+            font-family: var(--font-display);
+            font-size: 92px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-label {
+            margin-top: 16px;
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .stat-note {
+            margin-top: 20px;
+            color: var(--text-hint-dark);
+            line-height: 1.65;
+            letter-spacing: 0;
+        }
+
+        .light .stat-note {
+            color: var(--text-hint-light);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 38px;
+            padding: 8px 14px;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+        }
+
+        .dash-list {
+            display: grid;
+            gap: 15px;
+            list-style: none;
+        }
+
+        .dash-list li {
+            display: grid;
+            grid-template-columns: 34px 1fr;
+            color: var(--text-muted-dark);
+            font-size: 23px;
+            line-height: 1.66;
+        }
+
+        .light .dash-list li {
+            color: var(--text-muted-light);
+        }
+
+        .dash-list li::before {
+            content: "—";
+            color: var(--gold);
+            font-family: var(--font-mono);
+            font-weight: 600;
+        }
+
+        .compare {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0;
+            height: 690px;
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .compare > div {
+            padding: 46px 56px;
+        }
+
+        .compare > div:first-child {
+            border-right: 1px solid var(--border-light);
+        }
+
+        .product-card {
+            min-height: 610px;
+            padding-top: 26px;
+            border-top: 2px solid var(--gold);
+        }
+
+        .product-price {
+            margin-top: 20px;
+            color: var(--gold);
+            font-family: var(--font-display);
+            font-size: 48px;
+            line-height: 1;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 26px 54px;
+        }
+
+        .module {
+            min-height: 232px;
+            padding: 24px 0 0;
+            border-top: 1px solid var(--border-dark);
+        }
+
+        .light .module {
+            border-top-color: var(--border-light);
+        }
+
+        .module .tagline {
+            margin: 10px 0 14px;
+            color: var(--gold);
+            font-family: var(--font-mono);
+            font-size: 17px;
+            letter-spacing: 0;
+        }
+
+        .quote-block {
+            max-width: 1320px;
+            align-self: center;
+        }
+
+        .quote-block h2 {
+            font-size: 86px;
+            line-height: 1.18;
+        }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 52px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 34px;
+            border-left: 1px solid var(--border-light);
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -5px;
+            top: 10px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--gold);
+        }
+
+        .placeholder-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 26px;
+            margin-top: 48px;
+        }
+
+        .portrait-slot {
+            height: 360px;
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: end;
+            padding: 22px;
+            color: var(--text-muted-light);
+            font-family: var(--font-mono);
+            font-size: 18px;
+            letter-spacing: 0;
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(26px);
+            transition:
+                opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal:nth-child(1) { transition-delay: 0.08s; }
+        .reveal:nth-child(2) { transition-delay: 0.16s; }
+        .reveal:nth-child(3) { transition-delay: 0.24s; }
+        .reveal:nth-child(4) { transition-delay: 0.32s; }
+        .reveal:nth-child(5) { transition-delay: 0.40s; }
+        .reveal:nth-child(6) { transition-delay: 0.48s; }
+
+        /* ===========================================
+           NAVIGATION AND INLINE EDITING
+           =========================================== */
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            color: #D9D1C4;
+            background: rgba(12, 16, 27, 0.76);
+            border: 1px solid rgba(200, 168, 112, 0.35);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            backdrop-filter: blur(12px);
+        }
+
+        #counter {
+            white-space: nowrap;
+        }
+
+        .deck-controls button,
+        .edit-toggle {
+            width: 34px;
+            height: 30px;
+            color: #D9D1C4;
+            background: transparent;
+            border: 1px solid rgba(200, 168, 112, 0.42);
+            cursor: pointer;
+            font-family: var(--font-mono);
+        }
+
+        .progress-track {
+            width: 170px;
+            height: 2px;
+            background: rgba(217, 209, 196, 0.25);
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            background: var(--gold);
+            transition: width 0.25s ease;
+        }
+
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 82px;
+            height: 82px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .edit-toggle {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 10001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        [contenteditable="true"] {
+            outline: 2px solid rgba(200, 168, 112, 0.65);
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .deck-controls {
+                left: 50%;
+                right: auto;
+                bottom: 18px;
+                transform: translateX(-50%);
+                gap: 8px;
+                padding: 9px 10px;
+                font-size: 12px;
+                letter-spacing: 0;
+                width: min(310px, calc(100vw - 48px));
+                justify-content: space-between;
+            }
+
+            .deck-controls button,
+            .edit-toggle {
+                width: 30px;
+                height: 28px;
+                flex: 0 0 auto;
+            }
+
+            .progress-track {
+                flex: 1 1 auto;
+                min-width: 0;
+                max-width: 150px;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage" aria-live="polite"></main>
+    </div>
+
+    <div class="deck-controls" aria-label="幻灯片导航">
+        <button id="prevBtn" type="button" aria-label="上一页">‹</button>
+        <span id="counter">01 / 28</span>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+        <button id="nextBtn" type="button" aria-label="下一页">›</button>
+    </div>
+
+    <div class="edit-hotzone" title="编辑模式"></div>
+    <button class="edit-toggle" id="editToggle" type="button" title="编辑模式 (E)">E</button>
+
+    <script>
+        /* ===========================================
+           SLIDE CONTENT DATA
+           Each object maps one attachment page to one designed slide.
+           =========================================== */
+        const slides = [
+            {
+                type: "cover", surface: "dark",
+                kicker: "BLUEOCEAN ACADEMY",
+                title: "蓝洋商学院<br><em>产品手册</em>",
+                lead: "产业电商时代的企业家第一课堂",
+                meta: ["产品总览", "实务教育", "资本路径", "长期陪跑"]
+            },
+            {
+                type: "profile", surface: "light", section: "PROFILE",
+                title: "熊尧：蓝洋商学院<br><em>执行院长</em>",
+                lead: "兼具阿里巴巴 7 年产业电商实战背景与教育创业经历，主理商学院“实务教育线”。",
+                groups: [
+                    { title: "职业经历", items: ["15 年电商从业经验，深度参与产业电商生态建设与平台运营。", "旭丰创始人，拥有电商企业培育一站式实战积累。"] },
+                    { title: "蓝洋职责", items: ["蓝洋集团联合创始人，参与从淘宝店到百亿 GMV 的战略决策。", "负责亿元俱乐部与百亿私董会产品，将产业经验转化为企业家赋能方法论。"] }
+                ],
+                footer: "蓝洋商学院执行院长 · 熊尧"
+            },
+            {
+                type: "split", surface: "dark", section: "BACKGROUND & OPPORTUNITY",
+                title: "背景与机遇：<em>双重土壤</em>孕育",
+                lead: "蓝洋商学院根植于百亿 GMV 产业底盘与五层生态架构，同时精准把握公域市场过载、资本化路径明确、财税合规趋严三大时代拐点。",
+                groups: [
+                    { title: "蓝洋集团产业底盘", items: ["年 GMV 超 100 亿元，旗下 18 家子公司覆盖电商贸易、智能仓储、产业投资全链路。", "贸易为基、服务为链、仓储为脉、产业深耕、顶层赋能，形成五层生态架构。"] },
+                    { title: "时代三大拐点叠加", items: ["活跃商家达 863.4 万家，流量成本攀升，粗放增长时代终结。", "北交所、港股 18C、科创板为产业链企业打开资本市场窗口。"] }
+                ]
+            },
+            {
+                type: "stats", surface: "light", section: "ESTABLISHMENT CONTEXT",
+                title: "商学院成立背景",
+                lead: "三大拐点叠加，让“从做生意到做企业”从可选项变成必选项。",
+                stats: [
+                    { value: "46.2亿", label: "市场规模", note: "增速高达 63.8%，为行业增速的 3.5 倍。" },
+                    { value: "863.4万", label: "活跃商家", note: "中大型商家 127.6 万家，市场进入存量竞争。" },
+                    { value: "18C", label: "资本路径", note: "北交所 / 港股 18C / 科创板提供清晰退出路径。" }
+                ]
+            },
+            {
+                type: "two-panels", surface: "dark", section: "COMPLIANCE & CAPITAL",
+                title: "合规与资本<br><em>双重拐点</em>",
+                groups: [
+                    { title: "电商财税合规拐点", items: ["直播电商、跨境电商等新业态带来财税合规新挑战。", "税务稽查趋严，企业需建立合规内控体系。", "合规是未来资本化及稳健发展的基石。"] },
+                    { title: "资本化路径明确拐点", items: ["多层次资本市场为电商及产业链企业打开上市窗口。", "资本化成为企业价值倍增与产业整合的关键引擎。", "企业规范化治理成为下一阶段的核心能力。"] }
+                ]
+            },
+            {
+                type: "pain", surface: "light", section: "ENTREPRENEUR CHALLENGES",
+                title: "超 500 位企业实控人调研：<br><em>四类普遍挑战</em>",
+                stats: [
+                    { value: "35%", label: "治理结构", note: "家族式管理，决策不规范，缺乏现代企业制度。" },
+                    { value: "28%", label: "战略转型", note: "路径模糊，方向不清，难以抓住产业升级机遇。" },
+                    { value: "20%", label: "产业整合", note: "上下游资源匮乏，缺乏整合与协同发展能力。" },
+                    { value: "17%", label: "资本路径", note: "对接资本市场困难，对上市等路径感到迷茫。" }
+                ]
+            },
+            {
+                type: "academy", surface: "dark", section: "ACADEMY STRATEGY",
+                title: "理念与<em>双轨战略</em>",
+                lead: "蓝洋商学院以“明道 · 顺势 · 和合”为核心理念，定位为产业电商时代的企业家第一课堂。",
+                groups: [
+                    { title: "CORE VALUE", subtitle: "明道 · 顺势 · 和合", body: "洞察商业本质规律，把握产业电商与资本化趋势，打造产业生态共生体系。" },
+                    { title: "VISION", subtitle: "愿景使命", body: "成为产业电商时代最具影响力的企业家赋能平台，助推 20 家企业上市，培养 100 家受世界尊重的优秀企业。" },
+                    { title: "学术研究线", subtitle: "李杨院长", body: "将公司制下合伙人模式、产业电商模式、LBS 蓝洋商业体系等方法论系统化写入高校教材。" },
+                    { title: "实务教育线", subtitle: "熊尧院长", body: "开展亿元俱乐部、百亿私董会、私享会等实战型教育项目，帮助企业走向资本化。" }
+                ]
+            },
+            {
+                type: "pillars", surface: "light", section: "ACADEMY FEATURES",
+                title: "蓝洋商学院 · <em>特色</em>",
+                lead: "把品牌支柱从口号落到产品交付、学习陪跑与产业链接中。",
+                groups: [
+                    { title: "方法论", body: "将“方法论集大成者”落地：沉淀可复制、可转化、可教学的企业成长模型。" },
+                    { title: "实战", body: "将“产业生态连接器”落地：围绕真实企业场景、产业资源与资本路径组织学习。" },
+                    { title: "陪伴", body: "将“全链路陪跑”落地：从认知输入、课程训练到方案辅导持续跟进。" }
+                ]
+            },
+            {
+                type: "compare", surface: "light", section: "DIFFERENTIATION",
+                title: "传统商学院 <em>VS</em> 蓝洋商学院",
+                leftTitle: "传统商学院",
+                rightTitle: "蓝洋商学院",
+                left: ["视角：通用理论，脱离产业实际。", "交付物：标准化课程与案例。", "陪跑周期：短期课程，缺乏长期跟进。", "资源链接：平台化，连接较弱。", "成果转化：依赖学员自身执行力。"],
+                right: ["视角：产业电商实战视角，深度定制。", "交付物：可落地的企业 SOP 与价值蓝图。", "陪跑周期：各产品线长期陪跑，持续赋能。", "资源链接：强产业生态连接，精准对接。", "成果转化：班主任跟踪辅导，确保落地。"]
+            },
+            {
+                type: "products", surface: "dark", section: "PRODUCT PORTFOLIO",
+                title: "产品总览：<em>共融 · 共学 · 共建 · 共赢</em>",
+                products: [
+                    { name: "私享会", price: "¥6,980", items: ["2 天 1 夜沉浸式学习", "亿级以上企业实控人", "破认知 · 破边界 · 找方法"] },
+                    { name: "俱乐部", price: "¥29,800", items: ["会员制", "八大核心权益全链路赋能", "深度链接产业与资本"] },
+                    { name: "私董会", price: "¥398,000", items: ["四大模块组合学习", "一年陪跑 · 限额 20 人 / 期", "百亿企业家专属成长圈"] },
+                    { name: "上市共享会", price: "价值共创", items: ["顶级企业家圈层", "深度产业整合与资本对接", "定向邀请制"] }
+                ]
+            },
+            {
+                type: "five", surface: "light", section: "FIVE-DIMENSION ENABLEMENT",
+                title: "战略 × 治理 × 产业 × 资本 × 经营",
+                lead: "五维赋能体系为企业从增长、组织、资源到资本化搭建系统能力。",
+                groups: [
+                    { title: "战略层", body: "定义企业发展方向与竞争格局。" },
+                    { title: "治理层", body: "构建高效组织与清晰股权架构。" },
+                    { title: "产业层", body: "整合资源实现业务规模化落地。" },
+                    { title: "资本层", body: "对接资本放大企业价值与势能。" },
+                    { title: "经营层", body: "打造 XBS 持续增长经营体系。" }
+                ]
+            },
+            {
+                type: "three-panels", surface: "dark", section: "PRODUCT 01 / PRIVATE SESSION",
+                title: "私享会价值主张",
+                groups: [
+                    { title: "破认知", items: ["从“做生意”到“做企业”的思维跃迁。", "理解产业电商价值化核心逻辑。", "建立企业长期发展的顶层认知。"] },
+                    { title: "找方法", items: ["获得可落地的企业战略转型路径。", "学习电商资本化案例与实操步骤。", "掌握联合舰队、国际市场等具体方法。"] },
+                    { title: "破边界", items: ["突破行业与地域的固有思维局限。", "连接亿级企业实控人高端人脉圈。", "接触前沿管理工具与实战案例。"] }
+                ],
+                footer: "破认知 · 破边界 · 找方法｜2 天 1 夜｜亿级以上企业实控人"
+            },
+            {
+                type: "fit", surface: "light", section: "PRODUCT 01 / AUDIENCE FIT",
+                title: "私享会适配人群",
+                leftTitle: "适合谁参加",
+                rightTitle: "不适合谁参加",
+                left: ["年营收过亿，寻求突破瓶颈的企业实控人。", "希望从“做生意”转向“做企业”，建立系统化能力的创始人。", "渴望连接产业资源，探索电商资本化新路径的决策者。"],
+                right: ["期待获得具体运营技巧或 SOP 的基层管理者。", "企业年营收尚在千万级以下，处于生存期的创业者。", "仅寻求一次性人脉或资源对接，无深度变革意愿者。"]
+            },
+            {
+                type: "club", surface: "dark", section: "PRODUCT 02 / BILLION CLUB",
+                title: "亿元俱乐部价值主张",
+                lead: "俱乐部不仅是课程，更是年度战略伙伴。通过八大权益矩阵，提供企业诊断、深度访谈、标杆游学到资源精准对接的长期陪跑。",
+                groups: [
+                    { title: "适合谁", items: ["年营收亿元以上，寻求突破的企业家。", "希望深度链接产业资源，构建人脉网络。", "渴望获得系统方法论与长期实战陪伴。"] },
+                    { title: "八大权益", items: ["1 次大咖一对一企业诊断。", "1 次创始团队专属深度访谈。", "10 次标杆企业游学。", "10 次线下主题沙龙。", "1 次私董会课程体验。", "参与蓝洋年度战略会议。", "蓝洋合伙人身份认证。", "优质政府 / 产业资源精准对接。"] }
+                ],
+                footer: "年度会员制｜限额 500 人｜高价值企业家成长生态圈"
+            },
+            {
+                type: "board", surface: "light", section: "PRODUCT 03 / PRIVATE BOARD",
+                title: "百亿私董会价值主张",
+                groups: [
+                    { title: "限额严选", body: "每期限额 20 位企业家，确保深度交流与资源精准匹配，构建高价值私密圈层。" },
+                    { title: "四大模块六次课程", body: "覆盖战略、治理、产业、资本四大核心模块，系统提升企业家的战略规划、公司治理、产业整合与资本运作能力。" },
+                    { title: "深度陪跑", body: "课程结束后提供潘师爷 1 对 1 咨询、战略复盘、资源对接等专属服务，确保方法论有效落地。" }
+                ],
+                footer: "四大模块六次课程｜限额 20 人 / 期"
+            },
+            {
+                type: "modules", surface: "dark", section: "PRIVATE BOARD / COURSE FRAMEWORK",
+                title: "百亿私董会课程框架（一）",
+                modules: [
+                    { title: "模块一：开班聚势", meta: "2 天 1 夜 · 上海", items: ["开班仪式与《开天眼，拉高度》。", "上市公司参观与蓝洋特邀产业嘉宾分享。"] },
+                    { title: "模块二：战略整合", meta: "2 天 1 夜 · 杭州 / 上海", items: ["战略整合上下篇与交流研讨。", "战略整合之实战案例解析。"] },
+                    { title: "模块三：治理股权", meta: "2 天 1 夜 · 天台 / 绍兴", items: ["治理与股权理论与实操。", "蓝洋治理与股权实战案例。"] },
+                    { title: "模块四：资本财务", meta: "2 天 1 夜 · 上海 / 南京 / 香港", items: ["资本与财务理论与实操视角。", "资本主题沙龙与实战案例。"] }
+                ]
+            },
+            {
+                type: "modules", surface: "light", section: "PRIVATE BOARD / COURSE FRAMEWORK",
+                title: "百亿私董会课程框架（二）",
+                modules: [
+                    { title: "模块五：XBS 商业体系", meta: "2 天 1 夜 · 深圳 / 武汉", items: ["XBS 商业体系（上）（下）。", "XBS 商业体系实操视角与案例分享。"] },
+                    { title: "模块六：绘制企业价值蓝图", meta: "2 天 1 夜 · 义乌", items: ["每位学员绘制自身企业价值蓝图。", "导师与嘉宾现场点评辅导，优化路径。"] }
+                ]
+            },
+            {
+                type: "course", surface: "dark", section: "MODULE 01 / MOMENTUM",
+                title: "模块一：开班聚势",
+                lead: "建立认知高度，凝聚班级势能，为后续深度课程奠定基础。",
+                groups: [
+                    { title: "核心安排", items: ["开班晚宴：破冰交流，建立深度链接。", "开班仪式：明确学习目标与价值共创。", "《开天眼，拉高度》：构建产业电商顶层思维。", "蓝洋特邀产业嘉宾：分享前沿洞见与实战经验。"] },
+                    { title: "深度体验", items: ["标杆企业实地参访：近距离观察上市公司战略布局与运营体系。", "《蓝洋如何择高而立》：解析蓝洋集团从淘宝店到百亿产业集团的成长路径。", "帮助企业家站在产业与资本维度找到未来 3-5 年战略制高点。"] }
+                ],
+                footer: "地点：上海｜时长：2 天 1 夜"
+            },
+            {
+                type: "course", surface: "light", section: "MODULE 02 / STRATEGIC INTEGRATION",
+                title: "模块二：战略整合",
+                lead: "核心聚焦企业战略规划与产业资源整合，包含理论讲授、研讨、实战与产业嘉宾分享。",
+                groups: [
+                    { title: "核心课程内容", items: ["战略与整合（上）：构建企业顶层设计。", "战略与整合（下）：制定可落地执行路径。", "交流研讨 + 作业 + 蓝洋特邀产业嘉宾。"] },
+                    { title: "价值与实战", items: ["导师亲授独家方法论，将战略蓝图分解为行动步骤。", "剖析标杆企业从战略制定到整合落地的全过程。", "打开新的战略视野与合作机会。"] }
+                ],
+                footer: "地点：杭州或上海｜时长：2 天 1 夜"
+            },
+            {
+                type: "course", surface: "dark", section: "MODULE 03 / GOVERNANCE & EQUITY",
+                title: "模块三：治理股权",
+                lead: "帮助企业家构建清晰、稳固且富有激励性的公司治理与股权架构。",
+                groups: [
+                    { title: "核心课程内容", items: ["治理与股权（上）：理论框架与核心原则。", "治理与股权（下）：股权结构设计与动态调整。", "实操视角课：从法律、财务、管理多维度解析股权设计。", "蓝洋实战案例课：深度剖析股权演变历程。"] },
+                    { title: "模块价值", items: ["掌握股权设计的顶层逻辑与避坑指南。", "理解动态股权调整机制以适应企业发展。", "让治理结构支撑战略落地与资本化。", "获得可立即应用于自身企业的初步优化方案。"] }
+                ],
+                footer: "地点：天台 / 绍兴｜时长：2 天 1 夜"
+            },
+            {
+                type: "course", surface: "light", section: "MODULE 04 / CAPITAL & FINANCE",
+                title: "模块四：资本财务",
+                lead: "帮助企业家构建资本思维，掌握财务战略，为企业资本化路径奠定基础。",
+                groups: [
+                    { title: "核心课程内容", items: ["资本与财务（上）：资本运作逻辑与财务模型构建。", "资本与财务（下）：融资策略、估值方法与财务合规。", "资本主题沙龙 + 神秘嘉宾：与资本方和投资机构闭门交流。"] },
+                    { title: "实战与价值", items: ["结合蓝洋集团自身资本运作案例，拆解融资到上市的关键节点。", "复盘产业投资、并购整合及财务风控真实战例。", "打通从“赚钱”到“值钱”的认知壁垒。"] }
+                ],
+                footer: "地点：上海 / 南京 / 香港｜时长：2 天 1 夜"
+            },
+            {
+                type: "course", surface: "dark", section: "MODULE 05 / XBS SYSTEM",
+                title: "模块五：XBS 商业体系",
+                lead: "从理论到实践，构建完整商业认知，为企业战略执行与价值增长提供系统化方法论。",
+                groups: [
+                    { title: "课程体系", items: ["XBS 商业体系（上）：理论框架与核心逻辑。", "XBS 商业体系（下）：模型拆解与应用场景。", "专题研讨：针对企业具体问题深度研讨。", "XBS 商业体系实操视角：工具落地与执行步骤。", "蓝洋 XBS 实战案例课：真实企业案例复盘。"] },
+                    { title: "课程亮点", items: ["系统性：从理论到实践构建完整商业认知。", "实战性：结合蓝洋集团百亿实战经验。", "定制化：针对学员企业特性进行研讨与辅导。"] }
+                ],
+                footer: "地点：深圳 / 武汉｜时长：2 天 1 夜"
+            },
+            {
+                type: "course", surface: "light", section: "MODULE 06 / VALUE BLUEPRINT",
+                title: "模块六：价值蓝图与结业",
+                lead: "把一年所学系统化，形成可执行的未来 3-5 年企业发展路线图。",
+                groups: [
+                    { title: "蓝图绘制", items: ["导师引导下绘制专属企业价值蓝图。", "涵盖战略定位、治理结构、产业整合与资本路径。"] },
+                    { title: "路演展示", items: ["学员进行结业路演，展示企业价值蓝图。", "由潘跃新与蓝洋特邀产业嘉宾现场点评辅导。", "模拟真实融资或战略汇报场景，提升表达与说服力。"] },
+                    { title: "专属资格", items: ["成功结业学员自动获得“蓝洋亿元俱乐部”入会资格。", "优先对接蓝洋产业生态内优质资源与投资机会。", "开启与商学院及同期学员的长期合作与陪伴。"] }
+                ]
+            },
+            {
+                type: "mentor", surface: "dark", section: "MENTOR TEAM",
+                title: "导师阵容：<em>实战派权威矩阵</em>",
+                lead: "覆盖法律、战略、资本、风控的完整实战派矩阵，确保每位学员都能获得来自百亿级企业操盘手的顶层战略指导与可落地方法论。",
+                groups: [
+                    { title: "CHIEF MENTOR", body: "大咖导师 · 师爷级 / 现役总裁等" },
+                    { title: "CORE MENTOR", body: "专家导师 · 各领域现役专家" },
+                    { title: "EXPERT TEAM", body: "实战学长团：赵虔（XBS 商业体系亲授专家）、吴云阳（集团董秘，风控与合规专家）。" }
+                ]
+            },
+            {
+                type: "people", surface: "light", section: "MENTOR TEAM",
+                title: "导师团队",
+                lead: "此页预留导师照片与头衔信息，可在编辑模式中直接替换文字或后续补充头像素材。",
+                slots: ["导师 01", "导师 02", "导师 03", "导师 04"]
+            },
+            {
+                type: "people", surface: "light", section: "EXPERT MENTORS",
+                title: "专家导师",
+                lead: "此页预留专家导师矩阵，用于承载法律、战略、资本、风控、产业运营等专业方向。",
+                slots: ["专家导师 01", "专家导师 02", "专家导师 03", "专家导师 04"]
+            },
+            {
+                type: "future", surface: "dark", section: "FUTURE PLANNING",
+                title: "未来规划与<em>合作邀请</em>",
+                lead: "未来三年实施“学术影响力提升 + 产业深度赋能”双轮驱动战略，同时开放课程、企业服务、投资、产业联盟等合作共建生态。",
+                groups: [
+                    { title: "三年战略规划", items: ["学术研究线：LBS 蓝洋商业体系入编 3-5 所高校 MBA 教材，出版产业电商治理与资本运作专著。", "实务教育线：五年内助推 20 家企业登陆北交所 / 科创板 / 港股，亿元俱乐部扩展至 1000 人。"] },
+                    { title: "四类开放合作", items: ["课程合作：招募产业电商领域实战派导师。", "企业服务：欢迎法律、财务、人力资源等专业机构加入优选服务商库。", "投资对接：筛选优质学员企业对接 VC / PE、产业资本、家族办公室。", "产业联盟：欢迎供应链企业、技术服务商、平台方加入实现业务协同。"] }
+                ],
+                stats: [
+                    { value: "20家", label: "助推企业上市" },
+                    { value: "1000人", label: "企业家圈层" }
+                ]
+            },
+            {
+                type: "end", surface: "dark",
+                kicker: "THANK YOU",
+                title: "感谢观看",
+                lead: "演讲人 · 熊尧",
+                meta: ["蓝洋商学院", "产品手册", "产业电商时代"]
+            }
+        ];
+
+        /* ===========================================
+           RENDER HELPERS
+           Generate semantic fixed-stage slide markup.
+           =========================================== */
+        const pad = (n) => String(n).padStart(2, "0");
+        const total = slides.length;
+        const itemList = (items = []) => `<ul class="dash-list">${items.map(item => `<li>${item}</li>`).join("")}</ul>`;
+        const slideChrome = (slide, i) => `
+            <div class="chrome">
+                <div class="mono">${slide.section || "BLUEOCEAN ACADEMY"}</div>
+                <div class="slide-number">${pad(i + 1)} / ${pad(total)}</div>
+            </div>`;
+        const foot = (text = "蓝洋商学院 · 产品手册") => `
+            <div class="foot">
+                <div class="mono">${text}</div>
+                <div class="mono">FRONTEND SLIDES</div>
+            </div>`;
+
+        function standardSlide(slide, i, body) {
+            return `
+                <section class="slide ${slide.surface || "dark"} ${slide.surface === "light" ? "light" : "dark"}" data-index="${i}">
+                    ${slideChrome(slide, i)}
+                    <div class="slide-body">${body}</div>
+                    ${foot(slide.footer)}
+                </section>`;
+        }
+
+        function renderSlide(slide, i) {
+            if (slide.type === "cover" || slide.type === "end") {
+                return `
+                    <section class="slide cover dark" data-index="${i}">
+                        <div class="cover-title">
+                            <div class="kicker reveal">${slide.kicker}</div>
+                            <div class="gold-rule reveal"></div>
+                            <h1 class="reveal">${slide.title}</h1>
+                            <p class="lead reveal" style="margin-top:34px">${slide.lead}</p>
+                        </div>
+                        <aside class="cover-aside reveal">
+                            <div>
+                                <div class="year">${slide.type === "cover" ? "2026" : "END"}</div>
+                                <div class="gold-rule"></div>
+                            </div>
+                            <div class="chips">${slide.meta.map(x => `<span class="chip">${x}</span>`).join("")}</div>
+                        </aside>
+                    </section>`;
+            }
+
+            if (slide.type === "profile") {
+                return standardSlide(slide, i, `
+                    <div class="split">
+                        <div>
+                            <div class="kicker reveal">EXECUTIVE PROFILE</div>
+                            <div class="gold-rule reveal"></div>
+                            <h2 class="reveal">${slide.title}</h2>
+                            <p class="lead reveal" style="margin-top:30px">${slide.lead}</p>
+                        </div>
+                        <div class="two-col" style="align-content:end">
+                            ${slide.groups.map(group => `<div class="panel reveal"><h3>${group.title}</h3>${itemList(group.items)}</div>`).join("")}
+                        </div>
+                    </div>`);
+            }
+
+            if (slide.type === "split") {
+                return standardSlide(slide, i, `
+                    <div class="split">
+                        <div>
+                            <div class="kicker reveal">INDUSTRIAL SOIL</div>
+                            <div class="gold-rule reveal"></div>
+                            <h2 class="reveal">${slide.title}</h2>
+                            <p class="lead reveal" style="margin-top:30px">${slide.lead}</p>
+                        </div>
+                        <div style="display:grid; gap:48px; align-content:center">
+                            ${slide.groups.map(group => `<div class="panel reveal"><h3>${group.title}</h3>${itemList(group.items)}</div>`).join("")}
+                        </div>
+                    </div>`);
+            }
+
+            if (slide.type === "stats" || slide.type === "pain") {
+                return standardSlide(slide, i, `
+                    <div class="kicker reveal">${slide.type === "pain" ? "RESEARCH SAMPLE / 500+" : "THREE INFLECTION POINTS"}</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="reveal">${slide.title}</h2>
+                    <p class="lead reveal" style="margin-top:22px">${slide.lead || ""}</p>
+                    <div class="${slide.stats.length === 4 ? "four-col" : "three-col"}" style="margin-top:70px">
+                        ${slide.stats.map(stat => `
+                            <div class="stat-card reveal">
+                                <div class="stat-value">${stat.value}</div>
+                                <div class="stat-label">${stat.label}</div>
+                                <div class="stat-note">${stat.note}</div>
+                            </div>`).join("")}
+                    </div>`);
+            }
+
+            if (slide.type === "two-panels" || slide.type === "three-panels") {
+                const grid = slide.groups.length === 3 ? "three-col" : "two-col";
+                return standardSlide(slide, i, `
+                    <div class="kicker reveal">${slide.section}</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="reveal">${slide.title}</h2>
+                    <div class="${grid}" style="margin-top:72px">
+                        ${slide.groups.map(group => `<div class="panel reveal"><h3>${group.title}</h3>${itemList(group.items)}</div>`).join("")}
+                    </div>`);
+            }
+
+            if (slide.type === "academy") {
+                return standardSlide(slide, i, `
+                    <div class="split">
+                        <div>
+                            <div class="kicker reveal">MISSION & SYSTEM</div>
+                            <div class="gold-rule reveal"></div>
+                            <h2 class="reveal">${slide.title}</h2>
+                            <p class="lead reveal" style="margin-top:30px">${slide.lead}</p>
+                        </div>
+                        <div class="two-col">
+                            ${slide.groups.map(group => `<div class="panel reveal"><div class="kicker">${group.title}</div><h3 style="margin-top:16px">${group.subtitle}</h3><p>${group.body}</p></div>`).join("")}
+                        </div>
+                    </div>`);
+            }
+
+            if (slide.type === "pillars" || slide.type === "board" || slide.type === "mentor") {
+                return standardSlide(slide, i, `
+                    <div class="kicker reveal">${slide.section}</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="reveal">${slide.title}</h2>
+                    <p class="lead reveal" style="margin-top:24px">${slide.lead || ""}</p>
+                    <div class="three-col" style="margin-top:68px">
+                        ${slide.groups.map(group => `<div class="panel reveal"><h3>${group.title}</h3><p>${group.body}</p></div>`).join("")}
+                    </div>`);
+            }
+
+            if (slide.type === "compare" || slide.type === "fit") {
+                return standardSlide(slide, i, `
+                    <div class="kicker reveal">${slide.section}</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="reveal">${slide.title}</h2>
+                    <div class="compare reveal" style="margin-top:54px">
+                        <div><h3>${slide.leftTitle}</h3>${itemList(slide.left)}</div>
+                        <div><h3>${slide.rightTitle}</h3>${itemList(slide.right)}</div>
+                    </div>`);
+            }
+
+            if (slide.type === "products") {
+                return standardSlide(slide, i, `
+                    <div class="kicker reveal">FOUR PRODUCT LINES</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="reveal">${slide.title}</h2>
+                    <div class="four-col" style="margin-top:64px">
+                        ${slide.products.map(product => `
+                            <div class="product-card reveal">
+                                <h3>${product.name}</h3>
+                                <div class="product-price">${product.price}</div>
+                                <div style="margin-top:30px">${itemList(product.items)}</div>
+                            </div>`).join("")}
+                    </div>`);
+            }
+
+            if (slide.type === "five") {
+                return standardSlide(slide, i, `
+                    <div class="kicker reveal">${slide.section}</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="reveal">${slide.title}</h2>
+                    <p class="lead reveal" style="margin-top:24px">${slide.lead}</p>
+                    <div class="five-row" style="display:grid; grid-template-columns: repeat(5, 1fr); gap:24px; margin-top:68px">
+                        ${slide.groups.map(group => `<div class="panel reveal"><h3>${group.title}</h3><p>${group.body}</p></div>`).join("")}
+                    </div>`);
+            }
+
+            if (slide.type === "club") {
+                return standardSlide(slide, i, `
+                    <div class="split">
+                        <div>
+                            <div class="kicker reveal">${slide.section}</div>
+                            <div class="gold-rule reveal"></div>
+                            <h2 class="reveal">${slide.title}</h2>
+                            <p class="lead reveal" style="margin-top:30px">${slide.lead}</p>
+                        </div>
+                        <div style="display:grid; grid-template-columns: 0.9fr 1.1fr; gap:42px; align-content:center">
+                            ${slide.groups.map(group => `<div class="panel reveal"><h3>${group.title}</h3>${itemList(group.items)}</div>`).join("")}
+                        </div>
+                    </div>`);
+            }
+
+            if (slide.type === "modules") {
+                const cols = slide.modules.length > 2 ? "module-grid" : "two-col";
+                return standardSlide(slide, i, `
+                    <div class="kicker reveal">${slide.section}</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="reveal">${slide.title}</h2>
+                    <div class="${cols}" style="margin-top:58px">
+                        ${slide.modules.map(mod => `
+                            <div class="module reveal">
+                                <h3>${mod.title}</h3>
+                                <div class="tagline">${mod.meta}</div>
+                                ${itemList(mod.items)}
+                            </div>`).join("")}
+                    </div>`);
+            }
+
+            if (slide.type === "course") {
+                return standardSlide(slide, i, `
+                    <div class="split">
+                        <div>
+                            <div class="kicker reveal">${slide.section}</div>
+                            <div class="gold-rule reveal"></div>
+                            <h2 class="reveal">${slide.title}</h2>
+                            <p class="lead reveal" style="margin-top:30px">${slide.lead}</p>
+                        </div>
+                        <div class="${slide.groups.length === 3 ? "three-col" : "two-col"}" style="align-content:center">
+                            ${slide.groups.map(group => `<div class="panel reveal"><h3>${group.title}</h3>${itemList(group.items)}</div>`).join("")}
+                        </div>
+                    </div>`);
+            }
+
+            if (slide.type === "people") {
+                return standardSlide(slide, i, `
+                    <div class="kicker reveal">${slide.section}</div>
+                    <div class="gold-rule reveal"></div>
+                    <h2 class="reveal">${slide.title}</h2>
+                    <p class="lead reveal" style="margin-top:24px">${slide.lead}</p>
+                    <div class="placeholder-grid reveal">
+                        ${slide.slots.map(slot => `<div class="portrait-slot">${slot}<br>姓名 / 头衔 / 专长</div>`).join("")}
+                    </div>`);
+            }
+
+            if (slide.type === "future") {
+                return standardSlide(slide, i, `
+                    <div class="split">
+                        <div>
+                            <div class="kicker reveal">${slide.section}</div>
+                            <div class="gold-rule reveal"></div>
+                            <h2 class="reveal">${slide.title}</h2>
+                            <p class="lead reveal" style="margin-top:30px">${slide.lead}</p>
+                            <div class="two-col" style="margin-top:48px">
+                                ${slide.stats.map(stat => `<div class="stat-card reveal"><div class="stat-value">${stat.value}</div><div class="stat-label">${stat.label}</div></div>`).join("")}
+                            </div>
+                        </div>
+                        <div style="display:grid; gap:40px; align-content:center">
+                            ${slide.groups.map(group => `<div class="panel reveal"><h3>${group.title}</h3>${itemList(group.items)}</div>`).join("")}
+                        </div>
+                    </div>`);
+            }
+
+            return standardSlide(slide, i, `<h2>${slide.title}</h2>`);
+        }
+
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Handles scaling, navigation, touch, wheel, and editing.
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.stage = document.getElementById("deckStage");
+                this.stage.innerHTML = slides.map(renderSlide).join("");
+                this.slides = Array.from(document.querySelectorAll(".slide"));
+                this.currentSlide = 0;
+                this.counter = document.getElementById("counter");
+                this.progressFill = document.getElementById("progressFill");
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupWheelNav();
+                this.setupButtons();
+                const params = new URLSearchParams(window.location.search);
+                const requested = Number(params.get("slide") || window.location.hash.replace("#", ""));
+                const initialSlide = Number.isFinite(requested) && requested > 0 ? requested - 1 : 0;
+                this.showSlide(initialSlide);
+                this.restoreEdits();
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener("resize", scale);
+            }
+
+            setupButtons() {
+                document.getElementById("prevBtn").addEventListener("click", () => this.prev());
+                document.getElementById("nextBtn").addEventListener("click", () => this.next());
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener("keydown", (e) => {
+                    if (e.target && e.target.getAttribute("contenteditable") === "true") return;
+                    if (["ArrowRight", " ", "PageDown"].includes(e.key)) {
+                        e.preventDefault();
+                        this.next();
+                    }
+                    if (["ArrowLeft", "PageUp"].includes(e.key)) {
+                        e.preventDefault();
+                        this.prev();
+                    }
+                    if (e.key === "Home") this.showSlide(0);
+                    if (e.key === "End") this.showSlide(this.slides.length - 1);
+                });
+            }
+
+            setupTouchNav() {
+                let startX = 0;
+                let startY = 0;
+                window.addEventListener("touchstart", (e) => {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+                window.addEventListener("touchend", (e) => {
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+                        dx < 0 ? this.next() : this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            setupWheelNav() {
+                let last = 0;
+                window.addEventListener("wheel", (e) => {
+                    const now = Date.now();
+                    if (now - last < 650 || Math.abs(e.deltaY) < 20) return;
+                    last = now;
+                    e.deltaY > 0 ? this.next() : this.prev();
+                }, { passive: true });
+            }
+
+            next() {
+                this.showSlide(this.currentSlide + 1);
+            }
+
+            prev() {
+                this.showSlide(this.currentSlide - 1);
+            }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    slide.classList.toggle("active", i === this.currentSlide);
+                    slide.classList.toggle("visible", i === this.currentSlide);
+                });
+                this.counter.textContent = `${pad(this.currentSlide + 1)} / ${pad(this.slides.length)}`;
+                this.progressFill.style.width = `${((this.currentSlide + 1) / this.slides.length) * 100}%`;
+            }
+
+            restoreEdits() {
+                const saved = localStorage.getItem("blueocean-academy-product-manual-edits");
+                if (saved) {
+                    try {
+                        const values = JSON.parse(saved);
+                        document.querySelectorAll("[data-edit-id]").forEach((el) => {
+                            if (values[el.dataset.editId]) el.innerHTML = values[el.dataset.editId];
+                        });
+                    } catch {}
+                }
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITING
+           Hover the top-left corner or press E to edit text.
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.toggle = document.getElementById("editToggle");
+                this.hotzone = document.querySelector(".edit-hotzone");
+                this.hideTimeout = null;
+                this.assignEditIds();
+                this.setup();
+            }
+
+            assignEditIds() {
+                document.querySelectorAll("h1, h2, h3, p, li, .chip, .portrait-slot, .stat-label, .stat-note, .product-price, .kicker").forEach((el, index) => {
+                    el.dataset.editId = `edit-${index}`;
+                });
+            }
+
+            setup() {
+                this.toggle.addEventListener("click", () => this.toggleEditMode());
+                this.hotzone.addEventListener("click", () => this.toggleEditMode());
+                this.hotzone.addEventListener("mouseenter", () => {
+                    clearTimeout(this.hideTimeout);
+                    this.toggle.classList.add("show");
+                });
+                this.hotzone.addEventListener("mouseleave", () => this.scheduleHide());
+                this.toggle.addEventListener("mouseenter", () => clearTimeout(this.hideTimeout));
+                this.toggle.addEventListener("mouseleave", () => this.scheduleHide());
+                document.addEventListener("keydown", (e) => {
+                    if ((e.key === "e" || e.key === "E") && !(e.target && e.target.getAttribute("contenteditable") === "true")) {
+                        this.toggleEditMode();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+                        e.preventDefault();
+                        this.save();
+                    }
+                });
+            }
+
+            scheduleHide() {
+                this.hideTimeout = setTimeout(() => {
+                    if (!this.isActive) this.toggle.classList.remove("show");
+                }, 400);
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                this.toggle.classList.toggle("active", this.isActive);
+                this.toggle.classList.add("show");
+                document.querySelectorAll("[data-edit-id]").forEach((el) => {
+                    el.setAttribute("contenteditable", this.isActive ? "true" : "false");
+                });
+                if (!this.isActive) this.save();
+            }
+
+            save() {
+                const values = {};
+                document.querySelectorAll("[data-edit-id]").forEach((el) => {
+                    values[el.dataset.editId] = el.innerHTML;
+                });
+                localStorage.setItem("blueocean-academy-product-manual-edits", JSON.stringify(values));
+            }
+        }
+
+        const deck = new SlidePresentation();
+        const editor = new InlineEditor();
+    </script>
+</body>
+</html>
