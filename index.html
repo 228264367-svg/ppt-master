@@ -703,6 +703,12 @@
             outline-offset: 4px;
         }
 
+        body.export-mode .deck-controls,
+        body.export-mode .edit-hotzone,
+        body.export-mode .edit-toggle {
+            display: none !important;
+        }
+
         @media (max-width: 600px) {
             .deck-controls {
                 left: 50%;
@@ -1282,6 +1288,9 @@
                 this.setupWheelNav();
                 this.setupButtons();
                 const params = new URLSearchParams(window.location.search);
+                if (params.get("export") === "1") {
+                    document.body.classList.add("export-mode");
+                }
                 const requested = Number(params.get("slide") || window.location.hash.replace("#", ""));
                 const initialSlide = Number.isFinite(requested) && requested > 0 ? requested - 1 : 0;
                 this.showSlide(initialSlide);
